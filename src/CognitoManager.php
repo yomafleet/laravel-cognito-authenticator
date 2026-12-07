@@ -277,12 +277,13 @@ class CognitoManager
         $clientId = $decoded->client_id;
         $segments = explode('/', $decoded->iss);
         $poolId = end($segments);
-        $jwk = Http::get("https://cognito-idp.ap-southeast-1.amazonaws.com/{$poolId}/.well-known/jwks.json")
+        $region = CognitoConfig::get('region');
+        $jwk = Http::get("https://cognito-idp.{$region}.amazonaws.com/{$poolId}/.well-known/jwks.json")
             ->json();
         $userPool = new UserPool(
             $poolId,
             [$clientId],
-            CognitoConfig::get('region'),
+            $region,
             $jwk,
         );
         $verifier = new CognitoClaimVerifier($userPool);
