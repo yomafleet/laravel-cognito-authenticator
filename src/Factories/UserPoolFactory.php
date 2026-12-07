@@ -69,9 +69,9 @@ class UserPoolFactory implements UserPoolFactoryContract
 
         $this->region = CognitoConfig::get('region');
 
-        if (! $this->id) {
+        if (! $this->region) {
             throw new EnvironmentalNotSetException(
-                "AWS_REGION not found in environmental variables!"
+                "AWS_COGNITO_REGION not found in environmental variables!"
             );
             
         }
@@ -110,7 +110,8 @@ class UserPoolFactory implements UserPoolFactoryContract
     protected function fetchJwk()
     {
         $url = sprintf(
-            'https://cognito-idp.ap-southeast-1.amazonaws.com/%s/.well-known/jwks.json',
+            'https://cognito-idp.%s.amazonaws.com/%s/.well-known/jwks.json',
+            $this->getRegion(),
             $this->getId()
         );
 
